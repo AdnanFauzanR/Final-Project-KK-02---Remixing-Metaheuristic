@@ -36,6 +36,49 @@ def _ensure_packages() -> None:
         subprocess.run([sys.executable, "-m", "pip", "install", "-q", *needed], check=False)
 
 
+def _safe_find_project_root(
+    search_dirs: Sequence[Path],
+    folder_name: str = "Final Project KK 02 - Remixing Metaheuristic",
+    max_depth: int = 4,
+) -> Optional[Path]:
+    """Safely locate project root containing 'remix_src/' without unbounded rglob or Drive traps."""
+    prune_names = {
+        "__pycache__", "node_modules", "checkpoints", "results", "data",
+        "Shared with me", ".shortcut-targets-by-id", "sample_data",
+    }
+    for base in search_dirs:
+        if not base.exists():
+            continue
+        for exact in (base, base / folder_name, base / "Colab Notebooks" / folder_name):
+            try:
+                if (exact / "remix_src").is_dir():
+                    return exact.resolve()
+            except OSError:
+                pass
+
+    for base in search_dirs:
+        if not base.exists():
+            continue
+        base_depth = len(base.parts)
+        for cur_str, dirnames, _ in os.walk(str(base), topdown=True, onerror=lambda _e: None):
+            cur_p = Path(cur_str)
+            if (cur_p / "remix_src").is_dir():
+                return cur_p.resolve()
+            cur_depth = len(cur_p.parts) - base_depth
+            if cur_depth >= max_depth:
+                dirnames[:] = []
+                continue
+            pruned: List[str] = []
+            for d in sorted(dirnames):
+                if d.startswith(".") or d in prune_names:
+                    continue
+                if cur_p == Path("/content") and d == "drive":
+                    continue
+                pruned.append(d)
+            dirnames[:] = pruned
+    return None
+
+
 def setup_runtime_env(project_folder_name: str = "Final Project KK 02 - Remixing Metaheuristic") -> Tuple[Path, Path, Path]:
     """One-click auto-setup for Google Colab, Kaggle, or Local execution."""
     import warnings
@@ -44,30 +87,22 @@ def setup_runtime_env(project_folder_name: str = "Final Project KK 02 - Remixing
     for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
         os.environ.setdefault(v, "1")
 
-    in_kaggle = Path("/kaggle/input").exists()
-    in_colab = False
-    if not in_kaggle:
-        try:
-            import google.colab  # type: ignore # noqa: F401
-            in_colab = True
-        except Exception:
-            in_colab = ("COLAB_GPU" in os.environ) or ("COLAB_RELEASE_TAG" in os.environ)
+    in_colab = (importlib.util.find_spec("google.colab") is not None) and (not os.environ.get("KAGGLE_KERNEL_RUN_TYPE"))
+    in_kaggle = (not in_colab) and (bool(os.environ.get("KAGGLE_KERNEL_RUN_TYPE")) or Path("/kaggle/input").exists())
 
     if in_kaggle:
         platform = "Kaggle"
         _ensure_packages()
-        src_hits = sorted(Path("/kaggle/input").rglob("remix_src"))
-        assert src_hits, "Folder 'remix_src' tidak ditemukan di /kaggle/input! Pastikan Input Dataset sudah ditambahkan."
-        project_root = src_hits[0].parent
+        found_root = _safe_find_project_root([Path("/kaggle/input")], project_folder_name, max_depth=5)
+        assert found_root is not None, "Folder 'remix_src' tidak ditemukan di /kaggle/input! Pastikan Input Dataset sudah ditambahkan."
+        project_root = found_root
         npz_hits = sorted(Path("/kaggle/input").rglob("arrhythmia.npz"))
-        assert npz_hits, "Dataset .npz tidak ditemukan di /kaggle/input!"
-        data_dir = npz_hits[0].parent
+        data_dir = npz_hits[0].parent if npz_hits else (project_root / "data")
 
         work_dir = Path("/kaggle/working/remix_out")
         (work_dir / "results").mkdir(parents=True, exist_ok=True)
         (work_dir / "checkpoints").mkdir(parents=True, exist_ok=True)
 
-        # Auto-import hasil & checkpoint sebelumnya dari /kaggle/input/** untuk auto-resume instan
         for csv_p in sorted(Path("/kaggle/input").rglob("*.csv")):
             if csv_p.name.startswith(("worker_", "extra_")):
                 dst = work_dir / "results" / csv_p.name
@@ -86,25 +121,27 @@ def setup_runtime_env(project_folder_name: str = "Final Project KK 02 - Remixing
             from google.colab import drive  # type: ignore
             if not Path("/content/drive/MyDrive").exists():
                 drive.mount("/content/drive")
-        except Exception:
-            pass
+        except Exception as exc:
+            print(f"[INFO] Drive mount status: {exc}")
 
         cwd = Path.cwd().resolve()
-        search_roots = [
+        search_dirs = [
+            Path(__file__).resolve().parent.parent,
             cwd,
-            Path("/content/drive/MyDrive") / project_folder_name,
-            Path("/content/drive/MyDrive/Colab Notebooks") / project_folder_name,
-            Path("/content") / project_folder_name,
+            *cwd.parents[:3],
+            Path("/content"),
+            Path("/content/drive/MyDrive"),
+            Path("/content/drive/Shareddrives"),
         ]
-        found = [p for p in search_roots if (p / "remix_src").is_dir()]
-        if not found and Path("/content/drive/MyDrive").exists():
-            drive_hits = sorted(Path("/content/drive/MyDrive").rglob(project_folder_name))
-            found = [p for p in drive_hits if (p / "remix_src").is_dir()]
-        assert found, (
-            f"Folder '{project_folder_name}' (berisi 'remix_src/') tidak ditemukan di Google Drive atau /content. "
-            "Upload folder ke Google Drive terlebih dahulu lalu klik Run All."
-        )
-        project_root = found[0]
+        found_root = _safe_find_project_root(search_dirs, project_folder_name, max_depth=4)
+        if found_root is None:
+            top_drive = []
+            if Path("/content/drive/MyDrive").exists():
+                top_drive = [p.name for p in sorted(Path("/content/drive/MyDrive").iterdir())[:20]]
+            raise FileNotFoundError(
+                f"Folder '{project_folder_name}' (berisi 'remix_src/') tidak ditemukan di Colab/Drive. Isi MyDrive={top_drive}"
+            )
+        project_root = found_root
         data_dir = project_root / "data"
         work_dir = project_root
         (work_dir / "results").mkdir(parents=True, exist_ok=True)
