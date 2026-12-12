@@ -1,0 +1,21 @@
+Condition,Stratum,Combo_ID,Fitness_Label,N_Runs,AP (%),BA (%),Recall+ (%),Recall- (%),F1-Score (%),Feat_Red (%),Avg_Sec_Per_1_Run,Est_180_Runs_Hours,Actual_Total_Hours,TP,FP,FN,TN,Total_Test,Agg_TPR_Rec+ (%),Agg_TNR_Rec- (%),Agg_FPR (%),Agg_FNR (%)
+1_Overall,overall_10,FIT_PROPOSED_001,Proposed Fitness (0.495 AP + 0.495 BA + 0.01 FS),180,63.64,76.47,74.52,78.42,60.13,51.66,61.52,3.08,3.08,8699,11958,3577,34572,58806,70.86,74.3,25.7,29.14
+1_Overall,overall_10,FIT_ACC_ONLY,Fitness Ablation: Accuracy Only (w_f=0.01),180,59.28,68.52,46.51,90.53,48.8,62.74,50.78,2.54,2.54,5703,2095,6573,44435,58806,46.46,95.5,4.5,53.54
+1_Overall,overall_10,FIT_BA_ONLY,Fitness Ablation: BA Only (w_f=0.01),180,61.58,76.06,75.93,76.19,59.22,52.98,62.97,3.15,3.15,8835,13152,3441,33378,58806,71.97,71.73,28.27,28.03
+1_Overall,overall_10,FIT_AP_ONLY,Fitness Ablation: AP Only (w_f=0.01),180,63.32,70.33,54.92,85.74,52.37,51.92,55.88,2.79,2.79,6922,5699,5354,40831,58806,56.39,87.75,12.25,43.61
+2_Balance_vs_Imbalance,balance_4,FIT_PROPOSED_001,Proposed Fitness (0.495 AP + 0.495 BA + 0.01 FS),72,84.28,81.29,80.58,82.0,79.95,48.24,43.65,2.18,0.87,5172,1585,1902,5579,14238,73.11,77.88,22.12,26.89
+2_Balance_vs_Imbalance,balance_4,FIT_ACC_ONLY,Fitness Ablation: Accuracy Only (w_f=0.01),72,84.2,81.18,79.31,83.05,79.62,54.35,41.5,2.07,0.83,5085,1568,1989,5596,14238,71.88,78.11,21.89,28.12
+2_Balance_vs_Imbalance,balance_4,FIT_BA_ONLY,Fitness Ablation: BA Only (w_f=0.01),72,83.81,80.73,80.67,80.8,79.57,50.51,41.79,2.09,0.84,5153,1726,1921,5438,14238,72.84,75.91,24.09,27.16
+2_Balance_vs_Imbalance,balance_4,FIT_AP_ONLY,Fitness Ablation: AP Only (w_f=0.01),72,84.29,78.19,77.34,79.03,76.26,50.22,42.59,2.13,0.85,5223,1997,1851,5167,14238,73.83,72.12,27.88,26.17
+2_Balance_vs_Imbalance,imbalance_6,FIT_PROPOSED_001,Proposed Fitness (0.495 AP + 0.495 BA + 0.01 FS),108,49.87,73.25,70.48,76.03,46.91,53.94,73.43,3.67,2.2,3527,10373,1675,28993,44568,67.8,73.65,26.35,32.2
+2_Balance_vs_Imbalance,imbalance_6,FIT_ACC_ONLY,Fitness Ablation: Accuracy Only (w_f=0.01),108,42.66,60.08,24.64,95.51,28.25,68.32,56.96,2.85,1.71,618,527,4584,38839,44568,11.88,98.66,1.34,88.12
+2_Balance_vs_Imbalance,imbalance_6,FIT_BA_ONLY,Fitness Ablation: BA Only (w_f=0.01),108,46.76,72.94,72.76,73.11,45.66,54.63,77.09,3.85,2.31,3682,11426,1520,27940,44568,70.78,70.97,29.03,29.22
+2_Balance_vs_Imbalance,imbalance_6,FIT_AP_ONLY,Fitness Ablation: AP Only (w_f=0.01),108,49.34,65.09,39.96,90.21,36.44,53.05,64.74,3.24,1.94,1699,3702,3503,35664,44568,32.66,90.6,9.4,67.34
+3_Feature_Count_6_4,feat_high_6 (>=15F),FIT_PROPOSED_001,Proposed Fitness (0.495 AP + 0.495 BA + 0.01 FS),108,50.38,73.23,68.31,78.15,47.45,55.25,77.14,3.86,2.31,3699,10330,1773,29198,45000,67.6,73.87,26.13,32.4
+3_Feature_Count_6_4,feat_high_6 (>=15F),FIT_ACC_ONLY,Fitness Ablation: Accuracy Only (w_f=0.01),108,43.45,60.61,25.2,96.02,29.27,69.94,61.57,3.08,1.85,829,529,4643,38999,45000,15.15,98.66,1.34,84.85
+3_Feature_Count_6_4,feat_high_6 (>=15F),FIT_BA_ONLY,Fitness Ablation: BA Only (w_f=0.01),108,48.25,73.4,71.82,74.98,46.73,55.37,81.35,4.07,2.44,3870,11390,1602,28138,45000,70.72,71.18,28.82,29.28
+3_Feature_Count_6_4,feat_high_6 (>=15F),FIT_AP_ONLY,Fitness Ablation: AP Only (w_f=0.01),108,49.71,65.43,39.82,91.04,37.25,54.74,67.96,3.4,2.04,1875,3692,3597,35836,45000,34.27,90.66,9.34,65.73
+3_Feature_Count_6_4,feat_low_4 (<=13F),FIT_PROPOSED_001,Proposed Fitness (0.495 AP + 0.495 BA + 0.01 FS),72,83.53,81.33,83.83,78.82,79.14,46.27,38.08,1.9,0.76,5000,1628,1804,5374,13806,73.49,76.75,23.25,26.51
+3_Feature_Count_6_4,feat_low_4 (<=13F),FIT_ACC_ONLY,Fitness Ablation: Accuracy Only (w_f=0.01),72,83.03,80.38,78.46,82.29,78.08,51.93,34.58,1.73,0.69,4874,1566,1930,5436,13806,71.63,77.63,22.37,28.37
+3_Feature_Count_6_4,feat_low_4 (<=13F),FIT_BA_ONLY,Fitness Ablation: BA Only (w_f=0.01),72,81.58,80.04,82.08,78.0,77.96,49.39,35.4,1.77,0.71,4965,1762,1839,5240,13806,72.97,74.84,25.16,27.03
+3_Feature_Count_6_4,feat_low_4 (<=13F),FIT_AP_ONLY,Fitness Ablation: AP Only (w_f=0.01),72,83.74,77.68,77.57,77.8,75.06,47.69,37.76,1.89,0.76,5047,2007,1757,4995,13806,74.18,71.34,28.66,25.82

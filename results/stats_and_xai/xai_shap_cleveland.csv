@@ -1,0 +1,9 @@
+feature,mean_abs_shap,bmaov3_selection_pct
+cp,0.8868,100.0
+ca,0.7596,100.0
+thal,0.7225,100.0
+sex,0.4804,61.1
+thalach,0.4427,55.6
+oldpeak,0.3336,77.8
+slope,0.2624,55.6
+exang,0.1694,55.6

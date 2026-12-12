@@ -1,0 +1,4 @@
+Scheme,Sensitivity (%),Specificity (%),NPV (%),FNR (%),TP,FN,FP,TN
+"Tanpa Imbalance (S1, S2, S4)",16.04,97.93,89.82,83.96,7511,39307,7336,346958
+Exp 7: Joint-3 Proposed (51.7% Reduksi Fitur),67.8,73.65,94.54,32.2,3527,1675,10373,28993
+Exp 6: HPO+Imb (0% Reduksi Fitur),71.66,71.71,95.04,28.34,3728,1474,11138,28228

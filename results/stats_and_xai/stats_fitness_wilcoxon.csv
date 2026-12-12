@@ -1,0 +1,4 @@
+Comparison,Other_ID,Delta_Composite (%),Wilcoxon_W,Raw_p,Holm_p,Sig
+Proposed vs BA Only (w_f=0.01),FIT_BA_ONLY,1.23,427.0,0.00032756810058906917,0.00032756810058906917,***
+Proposed vs AP Only (w_f=0.01),FIT_AP_ONLY,3.23,168.0,3.8169685741811265e-08,1.145090572254338e-07,***
+Proposed vs Accuracy Only (w_f=0.01),FIT_ACC_ONLY,6.15,184.0,7.393677151173433e-08,1.4787354302346866e-07,***

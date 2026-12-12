@@ -1,0 +1,16 @@
+label,pct,color,dataset,feature
+[Cleveland] cp,100.0,#1b9e77,Cleveland,cp
+[Cleveland] ca,100.0,#1b9e77,Cleveland,ca
+[Cleveland] thal,100.0,#1b9e77,Cleveland,thal
+[Framingham] age,100.0,#386cb0,Framingham,age
+[Framingham] male,88.88888888888889,#386cb0,Framingham,male
+[Framingham] sysBP,88.88888888888889,#386cb0,Framingham,sysBP
+[Cardio] ap_hi,100.0,#7570b3,Cardio,ap_hi
+[Cardio] cholesterol,100.0,#7570b3,Cardio,cholesterol
+[Cardio] active,83.33333333333333,#7570b3,Cardio,active
+[Heart 2020] AgeCategory,100.0,#e6ab02,Heart 2020,AgeCategory
+[Heart 2020] GenHealth,100.0,#e6ab02,Heart 2020,GenHealth
+[Heart 2020] Stroke,83.33333333333333,#e6ab02,Heart 2020,Stroke
+[BRFSS] General_Health,100.0,#d95f02,BRFSS,General_Health
+[BRFSS] Age_Category,100.0,#d95f02,BRFSS,Age_Category
+[BRFSS] Diabetes,83.33333333333333,#d95f02,BRFSS,Diabetes

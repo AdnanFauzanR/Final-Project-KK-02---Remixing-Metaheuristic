@@ -1,0 +1,7 @@
+feature,mean_abs_shap,bmaov3_selection_pct
+age,0.6851,100.0
+sysBP,0.3536,88.9
+cigsPerDay,0.2523,77.8
+male,0.1879,88.9
+glucose,0.1436,50.0
+prevalentStroke,0.0103,50.0
