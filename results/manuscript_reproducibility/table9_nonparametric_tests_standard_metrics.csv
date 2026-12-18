@@ -1,0 +1,19 @@
+Family,Blocks,Friedman_chi2,Friedman_p,Key_Ranks,Pairwise_Holm_p
+1. Fitness Schemes (F1),60,55.62,5.06e-12,"Proposed=1.650, BA=2.167, AP=3.167, Acc=3.017",vs BA=4.49e-03; vs AP=8.90e-09; vs Acc=3.73e-08
+1. Fitness Schemes (AP),60,50.86,5.24e-11,"Proposed=1.933, BA=2.633, AP=2.017, Acc=3.417",vs BA=1.97e-04; vs AP=6.75e-01; vs Acc=1.73e-06
+1. Fitness Schemes (BA),60,59.65,6.99e-13,"Proposed=1.758, BA=1.975, AP=3.242, Acc=3.025",vs BA=1.76e-01; vs AP=1.97e-09; vs Acc=6.87e-08
+2. Four FS Selectors (F1),60,8.5,3.67e-02,"BMAO=2.117, BBA=2.483, IBBSA=2.767, MA=2.633",
+2. Four FS Selectors (AP),60,10.6,1.41e-02,"BMAO=2.283, BBA=2.183, IBBSA=2.717, MA=2.817",
+2. Four FS Selectors (BA),60,3.6,3.08e-01,"BMAO=2.300, BBA=2.392, IBBSA=2.667, MA=2.642",
+2. Four FS Selectors (FR),60,75.51,2.82e-16,"BMAO=1.275, BBA=2.900, IBBSA=3.067, MA=2.758",
+2. Four FS Selectors (Time),60,113.66,1.79e-24,"BMAO=1.050, BBA=2.500, IBBSA=3.183, MA=3.267",
+3. Three Imb. Optimizers (AP),600,0.36,8.37e-01,"Matched blocks across C3, C5, C6, C7",
+3. Three Imb. Optimizers (BA),600,6.54,3.80e-02,"Matched blocks across C3, C5, C6, C7",
+3. Three Imb. Optimizers (F1),600,0.96,6.18e-01,"Matched blocks across C3, C5, C6, C7",
+3. Three Imb. Optimizers (Time),600,155.83,1.45e-34,"Matched blocks across C3, C5, C6, C7",PMG vs Std-SGO=2.66e-08; PMG vs Optuna=4.24e-18
+"4. Best 7 Configs (F1, n=60)",60,74.79,4.24e-14,"C6=2.825, C7=3.050, CD=1.163",C7 vs C6=0.395; vs C1=6.97e-08; vs C2=1.20e-03; vs C4=1.96e-05
+"5. Best 7 Configs (F1, N=10)",10,23.61,6.15e-04,"C6=2.10, C7=3.00, CD=2.85",Intact 10-cohort check
+"4. Best 7 Configs (AP, n=60)",60,41.08,2.79e-07,"C6=2.842, C7=3.417, CD=1.163",C7 vs C6=0.237; vs C1=2.52e-05; vs C2=2.37e-01; vs C4=4.83e-02
+"5. Best 7 Configs (AP, N=10)",10,17.91,6.45e-03,"C6=2.10, C7=2.80, CD=2.85",Intact 10-cohort check
+"4. Best 7 Configs (BA, n=60)",60,84.69,3.82e-16,"C6=2.667, C7=3.283, CD=1.163",C7 vs C6=0.017; vs C1=2.66e-08; vs C2=2.99e-04; vs C4=4.47e-06
+"5. Best 7 Configs (BA, N=10)",10,24.86,3.63e-04,"C6=1.90, C7=3.30, CD=2.85",Intact 10-cohort check

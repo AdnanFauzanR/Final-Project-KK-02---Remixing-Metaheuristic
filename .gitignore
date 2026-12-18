@@ -1,9 +1,26 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Local presentation & manuscript build artifacts
 update_ppt_latest.py
-checkpoints/Remixing BMAOV3 & PMG-SGO (Template ITS)_backup.pptx
-Remixing BMAOV3 & PMG-SGO (Template ITS).pptx
-Remixing BMAOV3 & PMG-SGO (Template ITS)_FINAL.pptx
+*.pptx
+IJAIN_Manuscript_Final/
+IJAIN_Template.doc
+Manuscript_IJAIN_Revisi2_FINAL.docx
+results.zip
 results/grafik_laporan.zip
+checkpoints/
+
+# Legacy unused v5 experimental outputs
+results/final_v5_main_results.csv
+results/final_v5_imb_hpo_nofs_results.csv
+
+# Generated intermediate markdown drafts
 results/master_report/REPORT_MASTER_REMIXING.md
 results/stats_and_xai/REPORT_STATS_AND_XAI.md
 results/grafik_laporan_ppt/INDEX_GRAFIK.md
-README_REPRODUCIBILITY.md

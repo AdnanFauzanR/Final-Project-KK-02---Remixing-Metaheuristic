@@ -1,0 +1,11 @@
+Dataset,Balance_Group,Rows_Raw,Rows_Used,Duplicates_Removed,Features_Clean,Dim_Group,N_Train,N_Val,N_Test,Test_Pos_Count,Test_Pos_Pct,Eval_Limit
+cleveland,Balanced,303,303,0,13,Low (<=13F),212,45,46,21,45.65,200
+statlog,Balanced,270,270,0,13,Low (<=13F),189,40,41,18,43.9,200
+cardio,Balanced,68709,4240,3815,11,Low (<=13F),2968,636,636,323,50.79,420
+arrhythmia,Balanced,452,452,0,261,High (>=15F),316,68,68,31,45.59,200
+hungarian,Imbalanced,294,293,1,13,Low (<=13F),205,44,44,16,36.36,200
+framingham,Imbalanced,4240,4240,0,15,High (>=15F),2968,636,636,96,15.09,420
+brfss,Imbalanced,308774,5000,0,18,High (>=15F),3500,750,750,60,8.0,420
+heart_2020,Imbalanced,319795,5000,18078,17,High (>=15F),3500,750,750,68,9.07,420
+spectf,Imbalanced,267,267,0,44,High (>=15F),186,40,41,9,21.95,200
+myocardial,Imbalanced,1700,1700,0,107,High (>=15F),1190,255,255,40,15.69,420

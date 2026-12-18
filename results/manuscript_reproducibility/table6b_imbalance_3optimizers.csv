@@ -1,0 +1,10 @@
+Optimizer,Stratum,n,ap,ba,rec_pos,f1,time,switches
+pmg_sgo,overall,1800,62.69,76.0,73.08,59.58,76.08,2.12
+pmg_sgo,balanced,720,83.5,80.76,79.48,79.26,51.45,1.71
+pmg_sgo,imbalanced,1080,48.81,72.84,68.81,46.47,92.5,2.39
+std_sgo,overall,1800,62.67,76.2,73.67,59.82,102.53,0.0
+std_sgo,balanced,720,83.5,80.83,79.84,79.41,74.21,0.0
+std_sgo,imbalanced,1080,48.78,73.11,69.56,46.75,121.41,0.0
+optuna_tpe,overall,1800,62.57,76.26,75.47,59.65,112.88,0.0
+optuna_tpe,balanced,720,83.29,80.62,80.11,79.28,101.87,0.0
+optuna_tpe,imbalanced,1080,48.76,73.36,72.38,46.56,120.23,0.0

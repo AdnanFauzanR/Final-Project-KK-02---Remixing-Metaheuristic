@@ -38,13 +38,13 @@ plt.rcParams.update({
 })
 
 BEST7_SPECS: List[Tuple[str, str]] = [
-    ("S1_FS_IBBSA", "Exp 1: FS Only (IBBSA)"),
-    ("S2_HPO_SGO", "Exp 2: HPO Only (SGO)"),
-    ("S3_IMB_STDSGO", "Exp 3: Imb Only (SGO)"),
-    ("S4_FSHPO_BMAOV3_SGO", "Exp 4: FS+HPO (BMAO-V3+SGO)"),
-    ("S5_FSIMB_MA_OPTUNA", "Exp 5: FS+Imb (MA+Optuna)"),
-    ("S6_HPOIMB_SGO_OPTUNA", "Exp 6: HPO+Imb (SGO+Optuna)"),
-    ("S7_J3_PMGSGO_BMAOV3_SGO", "Exp 7: Joint-3 (PMG-SGO+BMAO-V3+SGO)"),
+    ("S1_FS_IBBSA", "C1: FS Only (IBBSA)"),
+    ("S2_HPO_SGO", "C2: HPO Only (SGO)"),
+    ("S3_IMB_STDSGO", "C3: Imb Only (Std-SGO)"),
+    ("S4_FSHPO_BMAOV3_SGO", "C4: FS+HPO (BMAO+SGO)"),
+    ("S5_FSIMB_MA_OPTUNA", "C5: FS+Imb (MA+Optuna)"),
+    ("S6_HPOIMB_SGO_OPTUNA", "C6: HPO+Imb (SGO+Optuna)"),
+    ("S7_J3_PMGSGO_BMAOV3_SGO", "C7: Joint-3 (PMG-SGO+BMAO+SGO)"),
 ]
 BEST7_IDS = [c for c, _ in BEST7_SPECS]
 BEST7_NAMES = dict(BEST7_SPECS)
@@ -59,7 +59,7 @@ FIT_IDS = [c for c, _ in FIT_SPECS]
 FIT_NAMES = dict(FIT_SPECS)
 
 FS_ORDER = ["bmao_v3", "bba", "ibbsa", "ma"]
-FS_NAMES = {"bmao_v3": "BMAO-V3", "bba": "BBA", "ibbsa": "IBBSA", "ma": "MA"}
+FS_NAMES = {"bmao_v3": "BMAO", "bba": "BBA", "ibbsa": "IBBSA", "ma": "MA"}
 FS_COLORS = {"bmao_v3": "#1b9e77", "bba": "#386cb0", "ibbsa": "#7570b3", "ma": "#e6ab02"}
 
 CLF_ORDER = ["xgb", "cat", "stack", "rf", "svm", "knn"]
@@ -231,91 +231,93 @@ def draw_cd_diagram(
 def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, chart_dir: Path) -> Dict[str, Any]:
     results_summary: Dict[str, Any] = {}
 
-    # 1. 7 Overall Best Experiments (n = 60 Dataset x Classifier blocks)
+    # 1. Best 7 Configurations (n = 60 Dataset x Classifier blocks) — Standard F1-Score
     sub7 = df17[df17["combo_id"].isin(BEST7_IDS)].copy()
-    piv_comp = sub7.pivot_table(index=["dataset", "classifier"], columns="combo_id", values="Composite (%)")[BEST7_IDS]
+    piv_f1 = sub7.pivot_table(index=["dataset", "classifier"], columns="combo_id", values="F1-Score (%)")[BEST7_IDS]
     piv_sec = sub7.pivot_table(index=["dataset", "classifier"], columns="combo_id", values="opt_seconds")[BEST7_IDS]
 
-    chi2_comp, p_comp = friedmanchisquare(*[piv_comp[c].values for c in BEST7_IDS])
-    ranks_comp = piv_comp.rank(axis=1, ascending=False).mean()
+    chi2_f1, p_f1 = friedmanchisquare(*[piv_f1[c].values for c in BEST7_IDS])
+    ranks_f1 = piv_f1.rank(axis=1, ascending=False).mean()
     chi2_sec, p_sec = friedmanchisquare(*[piv_sec[c].values for c in BEST7_IDS])
     ranks_sec = piv_sec.rank(axis=1, ascending=True).mean()
-    cd_7 = nemenyi_cd(k=7, n=len(piv_comp), alpha=0.05)
+    cd_7 = nemenyi_cd(k=7, n=len(piv_f1), alpha=0.05)
 
-    # Pairwise Wilcoxon matrix (7x7) + Holm vs Exp 7
+    # Pairwise Wilcoxon matrix (7x7) on F1-Score + Holm vs C7
     p_mat = pd.DataFrame(1.0, index=BEST7_IDS, columns=BEST7_IDS)
-    pair_rows: List[Dict[str, Any]] = []
-    vs_exp7_p: List[float] = []
-    vs_exp7_keys: List[str] = []
+    vs_c7_p: List[float] = []
+    vs_c7_keys: List[str] = []
     for i, c1 in enumerate(BEST7_IDS):
         for j, c2 in enumerate(BEST7_IDS):
             if i >= j:
                 continue
-            _, wp = wilcoxon(piv_comp[c1], piv_comp[c2])
+            _, wp = wilcoxon(piv_f1[c1], piv_f1[c2])
             p_mat.loc[c1, c2] = wp
             p_mat.loc[c2, c1] = wp
-            diff = float((piv_comp[c1] - piv_comp[c2]).mean())
-            pair_rows.append({
-                "Exp_A": c1, "Exp_B": c2, "Mean_Diff_Comp (%)": round(diff, 3), "Wilcoxon_p": float(wp)
-            })
             if c1 == "S7_J3_PMGSGO_BMAOV3_SGO" or c2 == "S7_J3_PMGSGO_BMAOV3_SGO":
                 other = c2 if c1 == "S7_J3_PMGSGO_BMAOV3_SGO" else c1
-                vs_exp7_keys.append(other)
-                vs_exp7_p.append(float(wp))
+                vs_c7_keys.append(other)
+                vs_c7_p.append(float(wp))
 
-    holm_exp7 = dict(zip(vs_exp7_keys, holm_bonferroni(vs_exp7_p)))
-    exp7_vs_rows = []
+    holm_c7 = dict(zip(vs_c7_keys, holm_bonferroni(vs_c7_p)))
+    c7_vs_rows = []
     for c in BEST7_IDS:
         if c == "S7_J3_PMGSGO_BMAOV3_SGO":
             continue
-        diff = float((piv_comp["S7_J3_PMGSGO_BMAOV3_SGO"] - piv_comp[c]).mean())
+        diff = float((piv_f1["S7_J3_PMGSGO_BMAOV3_SGO"] - piv_f1[c]).mean())
         raw_p = float(p_mat.loc["S7_J3_PMGSGO_BMAOV3_SGO", c])
-        adj_p = float(holm_exp7[c])
-        exp7_vs_rows.append({
-            "Comparison": f"Exp 7 vs {BEST7_NAMES[c]}",
+        adj_p = float(holm_c7[c])
+        c7_vs_rows.append({
+            "Comparison": f"C7 vs {BEST7_NAMES[c]}",
             "Other_ID": c,
-            "Delta_Composite (%)": round(diff, 2),
+            "Delta_F1 (%)": round(diff, 2),
             "Raw_p": raw_p,
             "Holm_p": adj_p,
             "Sig": sig_stars(adj_p),
         })
 
-    # 2. Fitness Evaluation (n = 60 blocks)
-    piv_fit = df_fit.pivot_table(index=["dataset", "classifier"], columns="combo_id", values="Composite (%)")[FIT_IDS]
+    # 2. Fitness Evaluation (n = 60 blocks) across F1, AP, and BA
+    piv_fit = df_fit.pivot_table(index=["dataset", "classifier"], columns="combo_id", values="F1-Score (%)")[FIT_IDS]
     chi2_fit, p_fit = friedmanchisquare(*[piv_fit[c].values for c in FIT_IDS])
     ranks_fit = piv_fit.rank(axis=1, ascending=False).mean()
-    fit_raw_ps, fit_diffs, fit_ws = [], [], []
-    for c in FIT_IDS[1:]:
-        w_s, wp = wilcoxon(piv_fit["FIT_PROPOSED_001"], piv_fit[c])
-        fit_ws.append(float(w_s))
-        fit_raw_ps.append(float(wp))
-        fit_diffs.append(float((piv_fit["FIT_PROPOSED_001"] - piv_fit[c]).mean()))
-    fit_holm = holm_bonferroni(fit_raw_ps)
     fit_rows = []
-    for c, d, w_s, rp, hp in zip(FIT_IDS[1:], fit_diffs, fit_ws, fit_raw_ps, fit_holm):
-        fit_rows.append({
-            "Comparison": f"Proposed vs {FIT_NAMES[c]}",
-            "Other_ID": c,
-            "Delta_Composite (%)": round(d, 2),
-            "Wilcoxon_W": w_s,
-            "Raw_p": rp,
-            "Holm_p": hp,
-            "Sig": sig_stars(hp),
-        })
+    for mcol, mlbl in [("F1-Score (%)", "F1"), ("AP (%)", "AP"), ("BA (%)", "BA")]:
+        pm = df_fit.pivot_table(index=["dataset", "classifier"], columns="combo_id", values=mcol)[FIT_IDS]
+        raw_ps, diffs, ws = [], [], []
+        for c in FIT_IDS[1:]:
+            w_s, wp = wilcoxon(pm["FIT_PROPOSED_001"], pm[c])
+            ws.append(float(w_s))
+            raw_ps.append(float(wp))
+            diffs.append(float((pm["FIT_PROPOSED_001"] - pm[c]).mean()))
+        holm_ps = holm_bonferroni(raw_ps)
+        for c, d, w_s, rp, hp in zip(FIT_IDS[1:], diffs, ws, raw_ps, holm_ps):
+            fit_rows.append({
+                "Metric": mlbl,
+                "Comparison": f"Proposed vs {FIT_NAMES[c]}",
+                "Other_ID": c,
+                "Delta (%)": round(d, 2),
+                "Wilcoxon_W": w_s,
+                "Raw_p": rp,
+                "Holm_p": hp,
+                "Sig": sig_stars(hp),
+            })
 
-    # 3. 4 FS Optimizers (n = 60 blocks)
+    # 3. 4 FS Optimizers (n = 60 blocks) across standard metrics
     fs_df = df17[df17["fs_opt"] != "none"].copy()
     fs_stats_rows = []
     fs_ranks_dict: Dict[str, pd.Series] = {}
+    fs_chi2_dict: Dict[str, Tuple[float, float]] = {}
     for mcol, mname, asc in [
-        ("Feat_Red (%)", "Reduksi Fitur (%)", False),
-        ("opt_seconds", "Waktu Optimasi (s)", True),
-        ("Composite (%)", "Skor Komposit AP+BA (%)", False),
+        ("Feat_Red (%)", "Feature Reduction (%)", False),
+        ("opt_seconds", "Optimization Runtime (s)", True),
+        ("F1-Score (%)", "F1-Score (%)", False),
+        ("AP (%)", "AP (%)", False),
+        ("BA (%)", "BA (%)", False),
     ]:
         pfs = fs_df.pivot_table(index=["dataset", "classifier"], columns="fs_opt", values=mcol)[FS_ORDER]
         chi2_fs, p_fs = friedmanchisquare(*[pfs[c].values for c in FS_ORDER])
         rks = pfs.rank(axis=1, ascending=asc).mean()
         fs_ranks_dict[mname] = rks
+        fs_chi2_dict[mname] = (float(chi2_fs), float(p_fs))
         fs_stats_rows.append({
             "Metric": mname,
             "Friedman_chi2": round(float(chi2_fs), 2),
@@ -348,35 +350,35 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
     hpo_df["Holm_p_AP_S7_S5"] = holm_bonferroni(hpo_df["p_AP_S7_S5"].tolist())
 
     # Save statistical CSVs
-    pd.DataFrame(exp7_vs_rows).to_csv(stats_dir / "stats_7best_wilcoxon_vs_joint3.csv", index=False)
+    pd.DataFrame(c7_vs_rows).to_csv(stats_dir / "stats_7best_wilcoxon_vs_joint3.csv", index=False)
     p_mat.round(6).to_csv(stats_dir / "stats_7best_pairwise_matrix.csv")
     pd.DataFrame(fit_rows).to_csv(stats_dir / "stats_fitness_wilcoxon.csv", index=False)
     pd.DataFrame(fs_stats_rows).to_csv(stats_dir / "stats_4fs_friedman.csv", index=False)
     hpo_df.to_csv(stats_dir / "stats_hpo_6classifiers_wilcoxon.csv", index=False)
 
-    # --- Chart 06a: Friedman + Nemenyi CD Diagram (7 Experiments) ---
+    # --- Chart 06a: Friedman + Nemenyi CD Diagram (7 Configurations) ---
     fig, (ax_top, ax_bot) = plt.subplots(2, 1, figsize=(13.6, 7.2), gridspec_kw={"hspace": 0.28})
     short7 = {
-        "S1_FS_IBBSA": "Exp 1: FS Only (IBBSA)",
-        "S2_HPO_SGO": "Exp 2: HPO Only (SGO)",
-        "S3_IMB_STDSGO": "Exp 3: Imb Only (SGO)",
-        "S4_FSHPO_BMAOV3_SGO": "Exp 4: FS+HPO (BMAO-V3+SGO)",
-        "S5_FSIMB_MA_OPTUNA": "Exp 5: FS+Imb (MA+Optuna)",
-        "S6_HPOIMB_SGO_OPTUNA": "Exp 6: HPO+Imb (SGO+Optuna)",
-        "S7_J3_PMGSGO_BMAOV3_SGO": "Exp 7: Joint-3 (PMG-SGO+BMAO-V3+SGO)",
+        "S1_FS_IBBSA": "C1: FS Only (IBBSA)",
+        "S2_HPO_SGO": "C2: HPO Only (SGO)",
+        "S3_IMB_STDSGO": "C3: Imb Only (Std-SGO)",
+        "S4_FSHPO_BMAOV3_SGO": "C4: FS+HPO (BMAO+SGO)",
+        "S5_FSIMB_MA_OPTUNA": "C5: FS+Imb (MA+Optuna)",
+        "S6_HPOIMB_SGO_OPTUNA": "C6: HPO+Imb (SGO+Optuna)",
+        "S7_J3_PMGSGO_BMAOV3_SGO": "C7: Joint-3 (PMG-SGO+BMAO+SGO)",
     }
     draw_cd_diagram(
-        ax_top, ranks_comp, short7, cd_7,
-        f"Nemenyi CD Diagram — Skor Komposit 0.5·(AP + BA)  |  Friedman χ² = {chi2_comp:.2f}, p = {p_comp:.2e}",
+        ax_top, ranks_f1, short7, cd_7,
+        f"Nemenyi CD Diagram — Standard F1-Score (%)  |  Friedman χ² = {chi2_f1:.2f}, p = {p_f1:.2e}",
     )
     draw_cd_diagram(
         ax_bot, ranks_sec, short7, cd_7,
-        f"Nemenyi CD Diagram — Efisiensi Waktu Optimasi (detik/run)  |  Friedman χ² = {chi2_sec:.2f}, p = {p_sec:.2e}",
+        f"Nemenyi CD Diagram — Optimization Runtime (s/run)  |  Friedman χ² = {chi2_sec:.2f}, p = {p_sec:.2e}",
     )
     add_header(
         fig,
-        "Uji Statistik Formal Friedman & Nemenyi Post-Hoc (7 Eksperimen Terbaik, n = 60 Blok)",
-        "Garis hitam tebal = setara statistik (|ΔRank| ≤ CD); Exp 7 setara Exp 6 pada skor & di kelompok tercepat (R=2.333, mean 61.52s/run)",
+        "Formal Friedman & Nemenyi Post-Hoc Tests (C1–C7 Best Configurations, n = 60 Blocks)",
+        "Black bars indicate statistical equivalence (|ΔRank| ≤ CD); C7 matches C6 on F1-Score and leads runtime efficiency",
         y_title=0.985, y_sub=0.942,
     )
     fig.subplots_adjust(top=0.86, left=0.06, right=0.94, bottom=0.03)
@@ -385,9 +387,9 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
     # --- Chart 06b: Fitness Wilcoxon & 4 FS Friedman Ranks ---
     fig, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(14.8, 5.4), gridspec_kw={"width_ratios": [1.05, 1.15]})
 
-    fit_df_plot = pd.DataFrame(fit_rows)
+    fit_df_plot = pd.DataFrame([r for r in fit_rows if r["Metric"] == "F1"])
     y_f = np.arange(len(fit_df_plot))
-    bars_f = ax_l.barh(y_f, fit_df_plot["Delta_Composite (%)"], color=["#386cb0", "#e6ab02", "#d95f02"], height=0.52)
+    bars_f = ax_l.barh(y_f, fit_df_plot["Delta (%)"], color=["#386cb0", "#e6ab02", "#d95f02"], height=0.52)
     ax_l.set_yticks(y_f)
     ax_l.set_yticklabels([
         "Proposed vs BA Only",
@@ -395,28 +397,36 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
         "Proposed vs Accuracy Only",
     ], fontsize=9.5, fontweight="bold")
     ax_l.invert_yaxis()
-    ax_l.set_xlim(0, 9.2)
-    ax_l.set_xlabel("Selisih Keunggulan Skor Komposit Proposed (+Poin %)")
-    ax_l.set_title(f"Wilcoxon Signed-Rank Fitness (Friedman χ²={chi2_fit:.2f}, p={p_fit:.2e})", fontsize=10.2, pad=8)
+    ax_l.set_xlim(0, 14.5)
+    ax_l.set_xlabel("F1-Score Advantage of Proposed Objective (+pp)")
+    ax_l.set_title(f"Wilcoxon Signed-Rank Fitness on F1 (Friedman χ²={chi2_fit:.2f}, p={p_fit:.2e})", fontsize=10.2, pad=8)
     style_ax(ax_l, "x")
-    for b, row in zip(bars_f, fit_df_plot.itertuples()):
+    for b, (_, row) in zip(bars_f, fit_df_plot.iterrows()):
+        dval = float(row["Delta (%)"])
         ax_l.text(
-            row._3 + 0.14, b.get_y() + b.get_height() / 2,
-            f"+{row._3:.2f}% ({row.Sig})\np_Holm = {row.Holm_p:.2e}",
+            dval + 0.18, b.get_y() + b.get_height() / 2,
+            f"+{dval:.2f}% ({row['Sig']})\np_Holm = {row['Holm_p']:.2e}",
             va="center", fontsize=8.0, fontweight="bold", color="#111111",
         )
 
-    # Right: Friedman Avg Ranks for 4 FS Optimizers across 3 metrics
-    fs_metrics_lbls = ["Reduksi Fitur\n(χ²=75.81, p=2.4e-16)", "Waktu Optimasi\n(χ²=113.66, p=1.8e-24)", "Skor Komposit AP+BA\n(χ²=7.28, p=0.063 ns)"]
+    # Right: Friedman Avg Ranks for 4 FS Optimizers across 3 standard metrics
+    fr_c2, fr_p = fs_chi2_dict["Feature Reduction (%)"]
+    tm_c2, tm_p = fs_chi2_dict["Optimization Runtime (s)"]
+    f1_c2, f1_p = fs_chi2_dict["F1-Score (%)"]
+    fs_metrics_lbls = [
+        f"Feature Reduction\n(χ²={fr_c2:.2f}, p={fr_p:.1e})",
+        f"Optimization Runtime\n(χ²={tm_c2:.2f}, p={tm_p:.1e})",
+        f"F1-Score (%)\n(χ²={f1_c2:.2f}, p={f1_p:.3f})",
+    ]
     x_fs = np.arange(len(fs_metrics_lbls))
     w = 0.19
     handles_fs = []
     for i, fopt in enumerate(FS_ORDER):
         offset = (i - 1.5) * w
         vals_rk = [
-            fs_ranks_dict["Reduksi Fitur (%)"][fopt],
-            fs_ranks_dict["Waktu Optimasi (s)"][fopt],
-            fs_ranks_dict["Skor Komposit AP+BA (%)"][fopt],
+            fs_ranks_dict["Feature Reduction (%)"][fopt],
+            fs_ranks_dict["Optimization Runtime (s)"][fopt],
+            fs_ranks_dict["F1-Score (%)"][fopt],
         ]
         bs = ax_r.bar(x_fs + offset, vals_rk, width=w * 0.9, color=FS_COLORS[fopt], edgecolor="white")
         handles_fs.append(mpatches.Patch(facecolor=FS_COLORS[fopt], label=FS_NAMES[fopt]))
@@ -426,15 +436,15 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
     ax_r.set_xticks(x_fs)
     ax_r.set_xticklabels(fs_metrics_lbls, fontsize=9)
     ax_r.set_ylim(0, 4.0)
-    ax_r.set_ylabel("Rata-Rata Rank Friedman (Lebih Kecil = Lebih Baik)")
-    ax_r.set_title("Rata-Rata Rank Friedman 4 Metode FS (n = 60 Blok)", fontsize=10.2, pad=8)
+    ax_r.set_ylabel("Mean Friedman Rank (Lower = Better)")
+    ax_r.set_title("Mean Friedman Rank of 4 FS Selectors (n = 60 Blocks)", fontsize=10.2, pad=8)
     ax_r.legend(handles=handles_fs, loc="upper center", bbox_to_anchor=(0.5, 1.01), ncol=4, frameon=False, fontsize=8.8)
     style_ax(ax_r, "y")
 
     add_header(
         fig,
-        "Signifikansi Statistik Uji Fitness Evaluation & 4 Metode Feature Selection",
-        "Uji berpasangan Wilcoxon + koreksi Holm-Bonferroni (kiri) dan pemeringkatan Friedman non-parametrik (kanan)",
+        "Statistical Significance: Fitness Evaluation & 4 Feature Selectors (Standard Metrics)",
+        "Paired Wilcoxon + Holm-Bonferroni (left) and nonparametric Friedman ranking (right)",
         y_title=0.99, y_sub=0.94,
     )
     fig.subplots_adjust(top=0.79, wspace=0.22)
@@ -443,7 +453,7 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
     # --- Chart 06c: 7x7 Wilcoxon Heatmap & HPO Classifier Significance ---
     fig, (ax_hm, ax_hpo) = plt.subplots(1, 2, figsize=(15.6, 5.7), gridspec_kw={"width_ratios": [1.12, 1.05]})
 
-    short_hm = ["Exp 1\n(IBBSA)", "Exp 2\n(SGO)", "Exp 3\n(SGO)", "Exp 4\n(BMAO+SGO)", "Exp 5\n(MA+Opt)", "Exp 6\n(SGO+Opt)", "Exp 7\n(Joint-3)"]
+    short_hm = ["C1\n(IBBSA)", "C2\n(SGO)", "C3\n(Std-SGO)", "C4\n(BMAO+SGO)", "C5\n(MA+Opt)", "C6\n(SGO+Opt)", "C7\n(Joint-3)"]
     logp = -np.log10(np.clip(p_mat.values, 1e-12, 1.0))
     np.fill_diagonal(logp, 0.0)
     im = ax_hm.imshow(logp, cmap="YlOrRd", vmin=0, vmax=9)
@@ -451,7 +461,7 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
     cbar.set_label("-log10(p-value Wilcoxon)", fontsize=8.8)
     ax_hm.set_xticks(np.arange(7)); ax_hm.set_xticklabels(short_hm, rotation=18, ha="right", fontsize=8.2)
     ax_hm.set_yticks(np.arange(7)); ax_hm.set_yticklabels(short_hm, fontsize=8.2)
-    ax_hm.set_title("Matriks Signifikansi Wilcoxon Berpasangan (7 × 7)", fontsize=10.3, pad=8)
+    ax_hm.set_title("Pairwise Wilcoxon Matrix on F1-Score (7 × 7)", fontsize=10.3, pad=8)
     for i in range(7):
         for j in range(7):
             if i == j:
@@ -464,11 +474,11 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
                 ax_hm.text(j, i, f"{st}\n{p_txt}", ha="center", va="center", fontsize=6.6,
                            fontweight="bold" if st != "ns" else "normal", color=t_col)
 
-    # Right: HPO Paired Wilcoxon ΔAP (S6-S3 & S7-S5)
+    # Right: HPO Paired Wilcoxon ΔAP (C6-C3 & C7-C5)
     x_c = np.arange(len(hpo_df))
     wc = 0.36
-    b1 = ax_hpo.bar(x_c - wc / 2, hpo_df["dAP_S6_S3"], width=wc, color="#1b9e77", label="HPO+Imb vs Imb Only (S6 − S3)")
-    b2 = ax_hpo.bar(x_c + wc / 2, hpo_df["dAP_S7_S5"], width=wc, color="#386cb0", label="Joint-3 vs FS+Imb (S7 − S5)")
+    b1 = ax_hpo.bar(x_c - wc / 2, hpo_df["dAP_S6_S3"], width=wc, color="#1b9e77", label="HPO+Imb vs Imb Only (C6 − C3)")
+    b2 = ax_hpo.bar(x_c + wc / 2, hpo_df["dAP_S7_S5"], width=wc, color="#386cb0", label="Joint-3 vs FS+Imb (C7 − C5)")
     ax_hpo.axhline(0, color="#222222", linewidth=1.0)
     for b, d, hp in zip(b1, hpo_df["dAP_S6_S3"], hpo_df["Holm_p_AP_S6_S3"]):
         st = sig_stars(hp)
@@ -485,23 +495,23 @@ def run_formal_stats(df17: pd.DataFrame, df_fit: pd.DataFrame, stats_dir: Path, 
     ax_hpo.set_xticks(x_c)
     ax_hpo.set_xticklabels([c.replace("Random Forest", "Random\nForest") for c in hpo_df["Classifier"]], fontsize=8.8, fontweight="bold")
     ax_hpo.set_ylim(-1.1, 7.4)
-    ax_hpo.set_ylabel("Delta AP (Poin Persentase)")
-    ax_hpo.set_title("Signifikansi Wilcoxon HPO pada 6 Classifier (n = 30/model)", fontsize=10.3, pad=8)
+    ax_hpo.set_ylabel("Delta AP (Percentage Points)")
+    ax_hpo.set_title("Paired Wilcoxon HPO Significance (6 Classifiers, n = 30/model)", fontsize=10.3, pad=8)
     ax_hpo.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=8.3)
     style_ax(ax_hpo, "y")
 
     add_header(
         fig,
-        "Uji Wilcoxon Berpasangan: Matriks 7 Eksperimen & Dampak HPO 6 Classifier",
-        "Ambang signifikansi dengan koreksi Holm: *** p < 0.001, ** p < 0.01, * p < 0.05, ns = tidak signifikan",
+        "Paired Wilcoxon Tests: C1–C7 Matrix & 6-Classifier HPO Impact",
+        "Holm-corrected significance: *** p < 0.001, ** p < 0.01, * p < 0.05, ns = not significant",
         y_title=0.99, y_sub=0.94,
     )
     fig.subplots_adjust(top=0.80, wspace=0.22)
     save_fig(fig, chart_dir, "06c_stats_wilcoxon_matrix_dan_hpo.png")
 
-    results_summary["friedman_7_comp"] = (float(chi2_comp), float(p_comp), float(cd_7), ranks_comp.to_dict())
+    results_summary["friedman_7_f1"] = (float(chi2_f1), float(p_f1), float(cd_7), ranks_f1.to_dict())
     results_summary["friedman_7_sec"] = (float(chi2_sec), float(p_sec), float(cd_7), ranks_sec.to_dict())
-    results_summary["exp7_vs"] = exp7_vs_rows
+    results_summary["c7_vs"] = c7_vs_rows
     results_summary["friedman_fit"] = (float(chi2_fit), float(p_fit), ranks_fit.to_dict(), fit_rows)
     results_summary["fs_stats"] = fs_stats_rows
     results_summary["hpo_stats"] = hpo_rows
@@ -651,16 +661,16 @@ def run_xai_and_clinical(root: Path, df17: pd.DataFrame, stats_dir: Path, chart_
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.4, 5.6))
     sc1 = plot_shap_panel(
         ax1, fram_xai,
-        f"Framingham CHD ({fram_xai['n_consensus']}/{fram_xai['n_total_features']} Fitur Konsensus BMAO-V3)",
+        f"Framingham CHD ({fram_xai['n_consensus']}/{fram_xai['n_total_features']} Consensus BMAO Features)",
     )
     sc2 = plot_shap_panel(
         ax2, clev_xai,
-        f"Cleveland CAD ({clev_xai['n_consensus']}/{clev_xai['n_total_features']} Fitur Konsensus BMAO-V3)",
+        f"Cleveland CAD ({clev_xai['n_consensus']}/{clev_xai['n_total_features']} Consensus BMAO Features)",
     )
     add_header(
         fig,
-        "Interpretabilitas Global (SHAP TreeExplainer) pada Fitur Terpilih BMAO-V3",
-        "Angka pada sumbu-y = mean(|SHAP|); nilai SHAP positif (+) mendorong prediksi risiko CVD lebih tinggi",
+        "Global Interpretability (SHAP TreeExplainer) on BMAO Consensus Features",
+        "Y-axis value = mean(|SHAP|); positive SHAP increases predicted CVD risk log-odds",
         y_title=0.99, y_sub=0.94,
     )
     fig.subplots_adjust(top=0.80, bottom=0.12, left=0.10, right=0.87, wspace=0.38)
@@ -729,16 +739,16 @@ def run_xai_and_clinical(root: Path, df17: pd.DataFrame, stats_dir: Path, chart_
     ax_r.set_yticklabels(bio_df["label"], fontsize=8.3, fontweight="bold")
     ax_r.invert_yaxis()
     ax_r.set_xlim(0, 118)
-    ax_r.set_xlabel("Stabilitas Seleksi BMAO-V3 (% Terpilih dari 18 Run)")
-    ax_r.set_title("Top-3 Biomarker Klinis Stabil per Kohort (AHA/ACC Aligned)", fontsize=10.0, pad=8)
+    ax_r.set_xlabel("BMAO Selection Stability (% Selected Across 18 Runs)")
+    ax_r.set_title("Top-3 Consensus Clinical Biomarkers per Cohort", fontsize=10.0, pad=8)
     style_ax(ax_r, "x")
     for b, pct_v in zip(bs_r, bio_df["pct"]):
         ax_r.text(pct_v + 1.2, b.get_y() + b.get_height() / 2, f"{pct_v:.0f}%", va="center", fontsize=8.0, fontweight="bold")
 
     add_header(
         fig,
-        "Penjelasan Pasien Lokal (LIME) & Stabilitas Biomarker Klinis BMAO-V3",
-        "Kiri: faktor pendorong risiko pada pasien berisiko tinggi (merah = naikkan risiko); Kanan: konsistensi seleksi fitur di 5 kohort CVD",
+        "Local Patient Explanation (LIME) & BMAO Clinical Biomarker Stability",
+        "Left: local risk contributors (red = higher risk); Right: feature selection stability across 5 CVD cohorts",
         y_title=0.99, y_sub=0.94,
     )
     fig.subplots_adjust(top=0.80, wspace=0.38)
@@ -747,9 +757,9 @@ def run_xai_and_clinical(root: Path, df17: pd.DataFrame, stats_dir: Path, chart_
     # --- Chart 07c: Clinical Screening Safety Validation (6 Imbalance Datasets) ---
     imb = df17[df17["dataset_balance_group"] == "imbalance"]
     clin_specs = [
-        ("Tanpa Imbalance\n(S1, S2, S4)", imb[imb["imb_method"] == "none"]),
-        ("Exp 7: Joint-3 Proposed\n(51.7% Reduksi Fitur)", imb[imb["combo_id"] == "S7_J3_PMGSGO_BMAOV3_SGO"]),
-        ("Exp 6: HPO+Imb\n(0% Reduksi Fitur)", imb[imb["combo_id"] == "S6_HPOIMB_SGO_OPTUNA"]),
+        ("No Imbalance\n(C1, C2, C4)", imb[imb["imb_method"] == "none"]),
+        ("C7: Joint-3 Proposed\n(51.7% FR)", imb[imb["combo_id"] == "S7_J3_PMGSGO_BMAOV3_SGO"]),
+        ("C6: HPO+Imb\n(0% FR)", imb[imb["combo_id"] == "S6_HPOIMB_SGO_OPTUNA"]),
     ]
     clin_rows = []
     cm_store = {}
@@ -807,10 +817,10 @@ def run_xai_and_clinical(root: Path, df17: pd.DataFrame, stats_dir: Path, chart_
     ax_bar.legend(handles=h_cl, loc="upper center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False, fontsize=8.0)
     style_ax(ax_bar, "y")
 
-    # Confusion Matrix Heatmaps: Tanpa Imbalance vs Joint-3 Proposed
+    # Confusion Matrix Heatmaps: No Imbalance vs C7 Joint-3 Proposed
     for ax_c, key_lbl, ttl_c in [
-        (ax_cm1, "Tanpa Imbalance\n(S1, S2, S4)", "CM Tanpa Imbalance\n(FNR = 84.0% Terlewat)"),
-        (ax_cm2, "Exp 7: Joint-3 Proposed\n(51.7% Reduksi Fitur)", "CM Joint-3 Proposed\n(FNR = 32.2% | NPV = 94.5%)"),
+        (ax_cm1, "No Imbalance\n(C1, C2, C4)", "CM No Imbalance\n(FNR = 84.0%)"),
+        (ax_cm2, "C7: Joint-3 Proposed\n(51.7% FR)", "CM C7 Joint-3\n(FNR = 32.2% | NPV = 94.5%)"),
     ]:
         mat = cm_store[key_lbl]
         rs = mat.sum(axis=1, keepdims=True)
@@ -850,31 +860,31 @@ def append_index_markdown(chart_dir: Path) -> None:
     # Update header count if needed
     base_lines = [ln.replace("(16 File)", "(22 File)") for ln in base_lines]
     extra_rows = [
-        "| 17 | `06a_stats_friedman_nemenyi_cd_7experimen.png` | 6. Uji Statistik Formal | Diagram Critical Difference (CD) Friedman & Nemenyi post-hoc untuk 7 eksperimen terbaik (Skor Komposit & Runtime). | Exp 7 setara statistik dengan Exp 6 pada Skor Komposit (Nemenyi CD=1.163) namun Rank #1 tercepat secara signifikan (p=1.79e-24). |",
-        "| 18 | `06b_stats_fitness_dan_4fs_significance.png` | 6. Uji Statistik Formal | Signifikansi Wilcoxon Fitness Evaluation (Holm-Bonferroni) & rata-rata Rank Friedman 4 metode FS. | Proposed Fitness unggul signifikan atas BA/AP/Accuracy Only (p_Holm ≤ 3.28e-4); BMAO-V3 Rank #1 reduksi fitur (1.275) & runtime (1.050). |",
-        "| 19 | `06c_stats_wilcoxon_matrix_dan_hpo.png` | 6. Uji Statistik Formal | Matriks p-value Wilcoxon 7×7 eksperimen & signifikansi HPO berpasangan pada 6 classifier. | HPO memberikan peningkatan signifikan secara statistik terutama pada KNN (p=3.73e-9) dan XGBoost (p=7.61e-3). |",
-        "| 20 | `07a_xai_shap_global_framingham_cleveland.png` | 7. XAI & Validasi Klinis | Distribusi nilai SHAP global (TreeExplainer) pada fitur konsensus BMAO-V3 untuk kohort Framingham & Cleveland. | Biomarker dominan (age, sysBP, cigsPerDay, cp, ca, thal, oldpeak) konsisten meningkatkan log-odds risiko CVD sesuai teori klinis. |",
-        "| 21 | `07b_xai_lime_local_dan_stabilitas_bmaov3.png` | 7. XAI & Validasi Klinis | Penjelasan pasien lokal LIME (Framingham True Positive) & stabilitas seleksi fitur BMAO-V3 di 5 kohort CVD. | Fitur risiko utama (cp, ca, thal, age, sysBP, ap_hi, cholesterol, General_Health) terpilih 78%–100% stabil lintas 18 run. |",
-        "| 22 | `07c_validasi_klinis_screening_imbalance.png` | 7. XAI & Validasi Klinis | Validasi keselamatan skrining klinis (Sensitivity, Specificity, NPV, FNR) & Confusion Matrix agregat 6 dataset imbalance. | Joint-3 Proposed menurunkan pasien CVD terlewat (FNR) dari 84.0% menjadi 32.2% serta meningkatkan NPV dari 89.82% ke 94.54%. |",
+        "| 17 | `06a_stats_friedman_nemenyi_cd_7experimen.png` | 6. Formal Statistics | Friedman & Nemenyi CD diagram for C1-C7 best configurations (F1-Score & Runtime). | C7 matches C6 statistically on F1-Score (Nemenyi CD=1.163) and leads runtime efficiency. |",
+        "| 18 | `06b_stats_fitness_dan_4fs_significance.png` | 6. Formal Statistics | Wilcoxon Holm-Bonferroni fitness evaluation (F1) & Friedman ranks of 4 FS selectors. | Proposed objective outperforms BA/AP/Acc Only on F1; BMAO ranks #1 in FR, Runtime, and F1. |",
+        "| 19 | `06c_stats_wilcoxon_matrix_dan_hpo.png` | 6. Formal Statistics | 7x7 Wilcoxon p-value matrix on F1-Score & paired HPO significance across 6 classifiers. | Significant AP gain from HPO on KNN and XGBoost. |",
+        "| 20 | `07a_xai_shap_global_framingham_cleveland.png` | 7. XAI & Clinical Safety | Global TreeExplainer SHAP on BMAO consensus features for Framingham & Cleveland. | Dominant biomarkers align with preventive cardiology risk factors. |",
+        "| 21 | `07b_xai_lime_local_dan_stabilitas_bmaov3.png` | 7. XAI & Clinical Safety | Local LIME patient explanation & BMAO selection stability across 5 CVD cohorts. | Primary clinical predictors selected 78%-100% consistently across 18 runs. |",
+        "| 22 | `07c_validasi_klinis_screening_imbalance.png` | 7. XAI & Clinical Safety | Pooled clinical screening safety (Sensitivity, Specificity, NPV, FNR) on 6 imbalanced cohorts. | C7 Joint-3 reduces FNR from 83.96% to 32.20% and lifts NPV to 94.54%. |",
     ]
     idx_path.write_text("\n".join(base_lines + extra_rows) + "\n", encoding="utf-8")
 
 
 def write_report_md(stats_dir: Path, stats_res: Dict[str, Any], xai_res: Dict[str, Any]) -> None:
-    c7, p7, cd7, r7 = stats_res["friedman_7_comp"]
+    c7, p7, cd7, r7 = stats_res["friedman_7_f1"]
     cf, pf, rf, fit_rows = stats_res["friedman_fit"]
     lines = [
-        "# Laporan Uji Statistik Formal, Interpretabilitas XAI & Validasi Klinis",
+        "# Formal Non-Parametric Statistics, XAI Interpretability & Clinical Screening Report",
         "",
-        "## 1. Uji Statistik Non-Parametrik Formal",
-        f"- **Friedman 7 Eksperimen Terbaik (Skor Komposit AP+BA, n=60 blok Dataset×Classifier)**: $\\chi^2 = {c7:.2f}$, $p = {p7:.3e}$, Nemenyi $\\text{{CD}}_{{\\alpha=0.05}} = {cd7:.3f}$.",
-        f"- **Rata-Rata Rank Komposit**: " + ", ".join(f"`{k}`={v:.3f}" for k, v in r7.items()),
-        f"- **Friedman 4 Fungsi Fitness (n=60 blok)**: $\\chi^2 = {cf:.2f}$, $p = {pf:.3e}$, `FIT_PROPOSED_001` Rank #1 (`{rf['FIT_PROPOSED_001']:.3f}`).",
+        "## 1. Formal Non-Parametric Tests (Standard Metrics: F1, AP, BA)",
+        f"- **Friedman C1-C7 Best Configurations (F1-Score, n=60 blocks)**: $\\chi^2 = {c7:.2f}$, $p = {p7:.3e}$, Nemenyi $\\text{{CD}}_{{\\alpha=0.05}} = {cd7:.3f}$.",
+        f"- **Mean F1 Ranks**: " + ", ".join(f"`{k}`={v:.3f}" for k, v in r7.items()),
+        f"- **Friedman 4 Fitness Objectives (F1-Score, n=60 blocks)**: $\\chi^2 = {cf:.2f}$, $p = {pf:.3e}$, `FIT_PROPOSED_001` Rank #1 (`{rf['FIT_PROPOSED_001']:.3f}`).",
         "",
-        "### Pairwise Wilcoxon + Holm (Exp 7 Joint-3 vs Tahap Lain)",
-        pd.DataFrame(stats_res["exp7_vs"]).to_markdown(index=False) if hasattr(pd.DataFrame(), "to_markdown") else str(stats_res["exp7_vs"]),
+        "### Pairwise Wilcoxon + Holm (C7 Joint-3 vs Others on F1-Score)",
+        pd.DataFrame(stats_res["c7_vs"]).to_markdown(index=False) if hasattr(pd.DataFrame(), "to_markdown") else str(stats_res["c7_vs"]),
         "",
-        "## 2. Validasi Skrining Klinis (6 Kohort Imbalance)",
+        "## 2. Clinical Screening Safety (6 Imbalanced Cohorts)",
         "",
     ]
     for row in xai_res["clinical_screening"]:

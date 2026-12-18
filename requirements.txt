@@ -1,0 +1,23 @@
+# Pinned Python dependencies for full reproducibility
+# Tested on Python 3.13.7 (compatible with Python >= 3.10)
+#
+# Install with:
+#   pip install -r requirements.txt
+
+# Core Scientific Computing & Data Handling
+numpy==2.3.3
+pandas==2.3.2
+scipy==1.18.1
+joblib==1.6.0
+
+# Machine Learning, Imbalance Handling & Optimization
+scikit-learn==1.9.0
+imbalanced-learn==0.14.2
+xgboost==3.4.1
+catboost==1.2.10
+optuna==5.1.0
+
+# Explainability (XAI) & Visualization
+shap==0.54.1
+lime==0.2.0.1
+matplotlib==3.10.6
