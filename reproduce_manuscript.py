@@ -1,4 +1,4 @@
-"""Standalone Reproducibility Script for the IJAIN Manuscript (Revisi 2).
+"""Standalone Reproducibility Script for Manuscript Tables and Publication Figures.
 
 Reads directly from tracked repository data and results:
   - data/info.json and data/*.npz

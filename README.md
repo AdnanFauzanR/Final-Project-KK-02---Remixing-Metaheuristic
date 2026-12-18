@@ -40,7 +40,7 @@ This repository provides the complete code, preprocessed benchmark cohorts, raw 
 │   ├── master_report/                  # Merged summary tables & confusion matrices
 │   ├── stats_and_xai/                  # Friedman/Nemenyi/Wilcoxon CSVs, SHAP/LIME & clinical FNR/NPV
 │   ├── grafik_laporan_ppt/             # 22 exploratory/report PNG charts (300 DPI)
-│   └── manuscript_reproducibility/     # Generated Revisi 2 CSV tables + 8 clean SVG/PNG figures
+│   └── manuscript_reproducibility/     # Generated standard-metric manuscript CSV tables + 8 clean SVG/PNG figures
 ├── 00_Master_Merge_and_Report.ipynb    # Merges worker CSVs into master summaries
 ├── 01_Worker_Single_and_FSHPO.ipynb    # Worker 1: C1, C2, C3, C4 (2,160 runs)
 ├── 02_Worker_FSImb_A_and_HPOImb.ipynb  # Worker 2: C5-A, C6 (1,980 runs)
@@ -49,7 +49,7 @@ This repository provides the complete code, preprocessed benchmark cohorts, raw 
 ├── 05_Extra_Joint3_PMGSGO_ClfHPO.ipynb # Joint Classifier & HPO Evaluation (30 runs)
 ├── run_stats_and_xai.py                # Standard-metric stats, SHAP, LIME & clinical screening
 ├── generate_report_charts.py           # Generates 16 analytical PNG charts (01a-05d)
-├── reproduce_manuscript.py             # Exports exact Revisi 2 tables & 8 SVG/PNG paper figures
+├── reproduce_manuscript.py             # Exports exact standard-metric tables & 8 SVG/PNG paper figures
 ├── reproduce_all.py                    # One-click end-to-end reproduction script
 ├── requirements.txt                    # Pinned Python dependencies
 ├── LICENSE                             # MIT License
@@ -142,11 +142,11 @@ This project is released under the [MIT License](LICENSE).
 If you use this code or experimental benchmarks in your research, please cite:
 
 ```bibtex
-@article{arramadhan2026imbalance,
-  title   = {Imbalance aware joint optimization for cardiovascular disease classification using patience guided multi group search and enhanced binary mayfly feature selection},
-  author  = {Ar Ramadhan, Burhanudin Yusuf Abdullah and Junedy, Renaldy and Ramdhani, Adnan Fauzan and Irfanuddin, Muhammad Saifullah},
-  journal = {International Journal of Advances in Intelligent Informatics},
-  year    = {2026},
-  note    = {Submitted}
+@misc{arramadhan2026imbalance,
+  title        = {Imbalance aware joint optimization for cardiovascular disease classification using patience guided multi group search and enhanced binary mayfly feature selection},
+  author       = {Ar Ramadhan, Burhanudin Yusuf Abdullah and Junedy, Renaldy and Ramdhani, Adnan Fauzan and Irfanuddin, Muhammad Saifullah},
+  year         = {2026},
+  howpublished = {\url{https://github.com/AdnanFauzanR/Final-Project-KK-02---Remixing-Metaheuristic}},
+  note         = {Software and reproducibility package}
 }
 ```

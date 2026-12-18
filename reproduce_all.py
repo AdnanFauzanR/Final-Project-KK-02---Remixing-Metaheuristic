@@ -1,5 +1,5 @@
 """One-click reproducible pipeline for all results, statistics, XAI/clinical audits,
-manuscript tables (Revisi 2 standard metrics), and publication-grade SVG/PNG figures.
+manuscript tables (standard metrics), and publication-grade SVG/PNG figures.
 
 Usage:
     python reproduce_all.py             # Full scientific reproducibility pipeline
