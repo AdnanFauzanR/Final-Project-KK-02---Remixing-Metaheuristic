@@ -112,16 +112,16 @@ All 10 public cardiovascular disease cohorts are included in preprocessed form u
 
 | Dataset | Source Archive | Balance Group | Raw Rows | Duplicates Removed | Rows Used | Clean Features | Pos. (%) | Train / Val / Test | Eval Limit |
 |:---|:---|:---:|---:|---:|---:|---:|---:|:---:|:---:|
-| `cleveland` | UCI Heart Disease (Cleveland) | Balanced | 303 | 0 | 303 | 13 | 45.87% | 212 / 45 / 46 | 200 |
-| `statlog` | UCI Statlog (Heart) | Balanced | 270 | 0 | 270 | 13 | 44.44% | 189 / 40 / 41 | 200 |
-| `cardio` | Kaggle Cardiovascular Disease* | Balanced | 68,709 | 3,815 | 4,240* | 11 | 50.85% | 2,968 / 636 / 636 | 420 |
-| `arrhythmia` | UCI Arrhythmia | Balanced | 452 | 0 | 452 | 261 | 45.80% | 316 / 68 / 68 | 200 |
-| `hungarian` | UCI Heart Disease (Hungarian) | Imbalanced | 294 | 1 | 293 | 13 | 36.18% | 205 / 44 / 44 | 200 |
-| `framingham` | Kaggle Framingham Heart Study | Imbalanced | 4,240 | 0 | 4,240 | 15 | 15.19% | 2,968 / 636 / 636 | 420 |
-| `brfss` | Kaggle/CDC BRFSS 2021* | Imbalanced | 308,774 | 0 | 5,000* | 18 | 8.08% | 3,500 / 750 / 750 | 420 |
-| `heart_2020` | Kaggle/CDC Heart Disease 2020* | Imbalanced | 319,795 | 18,078 | 5,000* | 17 | 9.04% | 3,500 / 750 / 750 | 420 |
-| `spectf` | UCI SPECTF Heart | Imbalanced | 267 | 0 | 267 | 44 | 20.60% | 186 / 40 / 41 | 200 |
-| `myocardial` | UCI Myocardial Infarction | Imbalanced | 1,700 | 0 | 1,700 | 107 | 15.94% | 1,190 / 255 / 255 | 420 |
+| `cleveland` | [UCI Heart Disease (Cleveland)](https://archive.ics.uci.edu/dataset/45/heart+disease) | Balanced | 303 | 0 | 303 | 13 | 45.87% | 212 / 45 / 46 | 200 |
+| `statlog` | [UCI Statlog (Heart)](https://archive.ics.uci.edu/dataset/145/statlog+heart) | Balanced | 270 | 0 | 270 | 13 | 44.44% | 189 / 40 / 41 | 200 |
+| `cardio` | [Kaggle Cardiovascular Disease*](https://www.kaggle.com/datasets/sulianova/cardiovascular-disease-dataset) | Balanced | 68,709 | 3,815 | 4,240* | 11 | 50.85% | 2,968 / 636 / 636 | 420 |
+| `arrhythmia` | [UCI Arrhythmia](https://archive.ics.uci.edu/dataset/5/arrhythmia) | Balanced | 452 | 0 | 452 | 261 | 45.80% | 316 / 68 / 68 | 200 |
+| `hungarian` | [UCI Heart Disease (Hungarian)](https://archive.ics.uci.edu/dataset/45/heart+disease) | Imbalanced | 294 | 1 | 293 | 13 | 36.18% | 205 / 44 / 44 | 200 |
+| `framingham` | [Kaggle Framingham Heart Study](https://www.kaggle.com/datasets/dileep070/heart-disease-prediction-using-logistic-regression) | Imbalanced | 4,240 | 0 | 4,240 | 15 | 15.19% | 2,968 / 636 / 636 | 420 |
+| `brfss` | [Kaggle/CDC BRFSS 2021*](https://www.kaggle.com/datasets/alphiree/cardiovascular-diseases-risk-prediction-dataset) | Imbalanced | 308,774 | 0 | 5,000* | 18 | 8.08% | 3,500 / 750 / 750 | 420 |
+| `heart_2020` | [Kaggle/CDC Heart Disease 2020*](https://www.kaggle.com/datasets/kamilpytlak/personal-key-indicators-of-heart-disease) | Imbalanced | 319,795 | 18,078 | 5,000* | 17 | 9.04% | 3,500 / 750 / 750 | 420 |
+| `spectf` | [UCI SPECTF Heart](https://archive.ics.uci.edu/dataset/96/spectf+heart) | Imbalanced | 267 | 0 | 267 | 44 | 20.60% | 186 / 40 / 41 | 200 |
+| `myocardial` | [UCI Myocardial Infarction Complications](https://archive.ics.uci.edu/dataset/579/myocardial+infarction+complications) | Imbalanced | 1,700 | 0 | 1,700 | 107 | 15.94% | 1,190 / 255 / 255 | 420 |
 
 *\*Deterministic stratified subsamples preserving native clinical class prevalence.*
 
